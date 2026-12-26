@@ -1,0 +1,21 @@
+# Gradle & Android Studio
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.cxx/
+.externalNativeBuild/
+.idea/
+*.iml
+
+# Build artifacts
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Compiled native libraries & copyrighted ROM-extracted game assets (NEVER commit)
+app/src/main/assets/base.zip
+app/src/main/jniLibs/**/*.so

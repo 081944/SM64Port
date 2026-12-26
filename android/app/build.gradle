@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.sm64port.alo'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    ndkVersion '29.0.14206865'
+
+    defaultConfig {
+        applicationId 'com.sm64port.alo'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0-cn-60fps'
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    sourceSets.main {
+        java.srcDir '../../platform/android/SDL/java'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
