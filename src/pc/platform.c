@@ -132,6 +132,14 @@ static void sys_fatal_impl(const char *msg) {
 extern const char* SDL_AndroidGetInternalStoragePath();
 extern const char* SDL_AndroidGetExternalStoragePath();
 
+const char *sys_android_root(void) {
+    const char *env = getenv("SM64_DATA_ROOT");
+    if (env && env[0]) {
+        return env;
+    }
+    return SDL_AndroidGetExternalStoragePath();
+}
+
 static inline bool copy_userdata(const char *userdir) {
     char oldpath[SYS_MAX_PATH] = { 0 };
     char path[SYS_MAX_PATH] = { 0 };
@@ -194,7 +202,9 @@ static inline bool copy_userdata(const char *userdir) {
 const char *sys_user_path(void) {
     static char path[SYS_MAX_PATH] = ".";
 
-    const char *basedir = SDL_AndroidGetExternalStoragePath();
+    const char *basedir = sys_android_root();
+    if (!fs_sys_dir_exists(basedir))
+        fs_sys_mkdir(basedir);
     snprintf(path, sizeof(path), "%s/user", basedir);
 
     if (!fs_sys_dir_exists(path) && !fs_sys_mkdir(path))
@@ -205,7 +215,7 @@ const char *sys_user_path(void) {
 }
 
 const char *sys_exe_path(void) {
-    return SDL_AndroidGetExternalStoragePath();
+    return sys_android_root();
 }
 #else
 // TEMPORARY: check the old save folder and copy contents to the new path

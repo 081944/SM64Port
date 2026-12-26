@@ -173,7 +173,9 @@ include defines.mk
 ifeq ($(HOST_OS),Windows)
   ifeq ($(TARGET_WEB),0)
     ifeq ($(TARGET_PORT_CONSOLE),0)
-      WINDOWS_BUILD := 1
+      ifeq ($(TARGET_ANDROID),0)
+        WINDOWS_BUILD := 1
+      endif
     endif
   endif
 
@@ -461,15 +463,18 @@ ifeq ($(filter clean distclean print-%,$(MAKECMDGOALS)),)
   endif
 
   # Make tools if out of date
+  NO_BUILD_TOOLS ?= 0
+  ifeq ($(NO_BUILD_TOOLS),0)
   $(info Building tools...)
-ifeq ($(TARGET_PORT_CONSOLE),0)
+ifeq ($(TARGET_PORT_CONSOLE)$(TARGET_ANDROID),00)
   DUMMY != CC=$(CC) CXX=$(CXX) $(MAKE) -s -C $(TOOLS_DIR) >&2 || echo FAIL
 else
-  DUMMY != $(MAKE) -s -C $(TOOLS_DIR) >&2 || echo FAIL
+  DUMMY != $(MAKE) -s -C $(TOOLS_DIR) CC=gcc CXX=g++ >&2 || echo FAIL
 endif
     ifeq ($(DUMMY),FAIL)
       $(error Failed to build tools)
     endif
+  endif
   $(info Building game...)
 
 endif
@@ -934,12 +939,12 @@ else ifeq ($(OSX_BUILD),1)
   OBJDUMP := i686-w64-mingw32-objdump
 else ifeq ($(TARGET_ANDROID),1) # Termux has clang
   ifeq ($(COMPILER_TYPE),clang)
-    CPP      := clang
+    CPP      ?= $(CC)
   else
-    CPP      := cpp
+    CPP      ?= cpp
   endif
-  OBJCOPY := $(CROSS)objcopy
-  OBJDUMP := $(CROSS)objdump
+  OBJCOPY ?= $(CROSS)objcopy
+  OBJDUMP ?= $(CROSS)objdump
 else # Linux & other builds
   ifeq ($(COMPILER_TYPE),clang)
     CPP      := clang
@@ -1125,17 +1130,19 @@ else ifeq ($(TARGET_RPI),1)
   LDFLAGS := -lm $(BACKEND_LDFLAGS) $(NO_PIE_DEF)
 
 else ifeq ($(TARGET_ANDROID),1)
-  ifneq ($(shell uname -m | grep "i.86"),)
-    ARCH_APK := x86
-  else ifeq ($(shell uname -m),x86_64)
-    ARCH_APK := x86_64
-  else ifeq ($(shell getconf LONG_BIT),64)
-    ARCH_APK := arm64-v8a
-  else
-    ARCH_APK := armeabi-v7a
+  ifeq ($(ARCH_APK),)
+    ifneq ($(shell uname -m | grep "i.86"),)
+      ARCH_APK := x86
+    else ifeq ($(shell uname -m),x86_64)
+      ARCH_APK := x86_64
+    else ifeq ($(shell getconf LONG_BIT),64)
+      ARCH_APK := arm64-v8a
+    else
+      ARCH_APK := armeabi-v7a
+    endif
   endif
   CFLAGS  += -fPIC
-  LDFLAGS := -L ./$(PLATFORM_DIR)/android/lib/$(ARCH_APK)/ -lm $(BACKEND_LDFLAGS) -shared
+  LDFLAGS := -L ./$(PLATFORM_DIR)/android/lib/$(ARCH_APK)/ -lm $(BACKEND_LDFLAGS) -shared -llog -landroid
 
 else ifeq ($(OSX_BUILD),1)
   LDFLAGS := -lm $(PLATFORM_LDFLAGS) $(BACKEND_LDFLAGS) -lpthread
@@ -1658,10 +1665,10 @@ $(BUILD_DIR)/%.o: %.cpp
 # Assemble assembly code
 $(BUILD_DIR)/%.o: %.s
 	$(call print,Assembling:,$<,$@)
-ifeq ($(CPP_ASSEMBLY),1)
+ifeq ($(CPP_ASSEMBLY)$(TARGET_ANDROID),10)
 	$(V)$(CPP) $(CPPFLAGS) -D_LANGUAGE_ASSEMBLY $< | $(AS) $(ASFLAGS) -o $@
 else
-	$(V)$(CC) -c $(ASMFLAGS) -x assembler-with-cpp -MMD -MF $(BUILD_DIR)/$*.d -o $@ $<
+	$(V)$(CC) -c $(ASMFLAGS) -I $(BUILD_DIR) -I include -DVERSION_CN=1 -DEXTERNAL_DATA=1 -x assembler-with-cpp -MMD -MF $(BUILD_DIR)/$*.d -o $@ $<
 endif
 
 ifeq ($(TARGET_N64),1)

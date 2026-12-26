@@ -437,7 +437,11 @@ void render_uppercase_diacritic(s16 *xPos, s16 *yPos, u8 letter, u8 diacritic) {
 void render_generic_char_cn(u16 c) {
     void **fontLUT = segmented_to_virtual(main_font_lut);
     void *packedTexture = segmented_to_virtual(fontLUT[c]);
+#ifdef EXTERNAL_DATA
+    void *unpackedTexture = packedTexture;
+#else
     void *unpackedTexture = alloc_ia8_text_from_i1(packedTexture);
+#endif
 
     gDPPipeSync(gDisplayListHead++);
     gDPSetTextureImage(gDisplayListHead++, G_IM_FMT_IA, G_IM_SIZ_16b, 1, VIRTUAL_TO_PHYSICAL(unpackedTexture));

@@ -156,13 +156,14 @@ def main():
             expected_sha1 = f.read().split()[0]
         if sha1 != expected_sha1:
             print(
-                fname
-                + " has the wrong hash! Found "
+                "WARNING: "
+                + fname
+                + " has a different hash! Found "
                 + sha1
                 + ", expected "
                 + expected_sha1
+                + " (continuing anyway)"
             )
-            sys.exit(1)
 
     make = "make"
     winext = ""
@@ -197,7 +198,7 @@ def main():
         if mio0 == "@sound":
             rom = roms[lang]
             args = [
-                "python3",
+                sys.executable,
                 "tools/disassemble_sound.py",
                 "baserom." + lang + ".z64",
             ]

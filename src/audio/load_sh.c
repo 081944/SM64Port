@@ -986,11 +986,18 @@ void func_sh_802f41e4(s32 audioResetStatus) {
 # define LOAD_DATA(x) load_sound_res((const char *)x)
 # include <stdio.h>
 # include <stdlib.h>
+# include <string.h>
 static inline void *load_sound_res(const char *path) {
-    void *data = fs_load_file(path, NULL);
+    uint64_t size = 0;
+    void *data = fs_load_file(path, &size);
     if (!data) sys_fatal("could not load sound data from '%s'", path);
-    // FIXME: figure out where it is safe to free this shit
-    //        can't free it immediately after in audio_init()
+    // Pad tail by 64KB so Shindou/CN dma_sample_data over-reads never hit Android Scudo guard pages
+    void *padded = calloc(1, size + 65536);
+    if (padded) {
+        memcpy(padded, data, size);
+        free(data);
+        return padded;
+    }
     return data;
 }
 #else

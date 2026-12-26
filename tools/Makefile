@@ -45,7 +45,10 @@ armips: CC := $(CXX)
 armips_SOURCES := armips.cpp
 armips_CFLAGS  := -std=gnu++11 -fno-exceptions -fno-rtti -pipe
 armips_LDFLAGS := -pthread
-ifeq ($(HOST_ENV),MinGW)
+ifeq ($(OS),Windows_NT)
+  armips_CFLAGS += -DUNICODE -D_UNICODE
+  armips_LDFLAGS += -municode
+else ifeq ($(HOST_ENV),MinGW)
   armips_LDFLAGS += -municode
 endif
 

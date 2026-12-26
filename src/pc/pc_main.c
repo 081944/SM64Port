@@ -227,9 +227,10 @@ static void on_anim_frame(double time) {
 #include "platform.h"
 extern const char* SDL_AndroidGetInternalStoragePath();
 extern const char* SDL_AndroidGetExternalStoragePath();
+extern const char* sys_android_root(void);
 
 void move_to_new_dir(char* file) {
-    const char *basedir = SDL_AndroidGetExternalStoragePath();
+    const char *basedir = sys_android_root();
     char original_loc[SYS_MAX_PATH];
     char new_loc[SYS_MAX_PATH];
     snprintf(original_loc, sizeof(original_loc), "%s/%s", basedir, file);
@@ -242,7 +243,7 @@ void move_to_new_dir(char* file) {
 }
 
 void move_to_new_dir_user(char* file) {
-    const char *basedir = SDL_AndroidGetExternalStoragePath();
+    const char *basedir = sys_android_root();
     char original_loc[SYS_MAX_PATH];
     char new_loc[SYS_MAX_PATH];
     snprintf(original_loc, sizeof(original_loc), "%s/%s", basedir, file);
@@ -258,7 +259,7 @@ void move_to_new_dir_user(char* file) {
 void main_func(void) {
 #ifdef __ANDROID__
     //Move old stuff to new path
-    const char *basedir = SDL_AndroidGetExternalStoragePath();
+    const char *basedir = sys_android_root();
     char gamedir[SYS_MAX_PATH];
     struct stat st;
     #ifdef COMMAND_LINE_OPTIONS
